@@ -16,6 +16,7 @@ Built with Kotlin, Jetpack Compose (Material 3), and Media3 (ExoPlayer + MediaSe
 - Pauses when headphones are unplugged.
 - Queue, position, shuffle, and repeat state are saved and restored (paused) after the app is closed.
 - Predictive back gesture support.
+- Android Auto: browse Albums, Artists and Songs from the car display and play with steering-wheel/voice controls (media browser service).
 
 ## How to use
 

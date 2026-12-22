@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
@@ -16,12 +18,28 @@ android {
         ndk { abiFilters += listOf("arm64-v8a") }
     }
 
+    signingConfigs {
+        // Shared local key (outside the repo) so debug and release builds update each other in place.
+        val props = Properties()
+        val propsFile = File(System.getProperty("user.home"), "Developer/tools/signing.properties")
+        if (propsFile.exists()) propsFile.inputStream().use { props.load(it) }
+        if (props.isNotEmpty()) create("local") {
+            storeFile = file(props.getProperty("storeFile"))
+            storePassword = props.getProperty("storePassword")
+            keyAlias = props.getProperty("keyAlias")
+            keyPassword = props.getProperty("keyPassword")
+        }
+    }
+
     buildTypes {
+        debug {
+            signingConfigs.findByName("local")?.let { signingConfig = it }
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("local") ?: signingConfigs.getByName("debug")
         }
     }
 
