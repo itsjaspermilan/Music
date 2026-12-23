@@ -38,6 +38,12 @@
             </intent-filter>
         </service>
 
+        <provider
+            android:name=".playback.ArtProvider"
+            android:authorities="dev.music.art"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
         <meta-data
             android:name="com.google.android.gms.car.application"
             android:resource="@xml/automotive_app_desc" />

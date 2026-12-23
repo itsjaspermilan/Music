@@ -89,6 +89,7 @@ app/src/main/
       PlayerState.kt     Compose-facing MediaController wrapper
       QueueStore.kt      queue persistence and Track -> MediaItem mapping
       ArtworkLoader.kt   cover art for the media session
+      ArtProvider.kt     content:// cover art for Android Auto and other controllers
     ui/
       Root.kt            navigation, tabs, back handling
       Browse.kt          album/artist grids, song list, search, mini player

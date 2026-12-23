@@ -73,11 +73,19 @@ class PlaybackService : MediaLibraryService() {
         .setMediaId(id)
         .setMediaMetadata(
             MediaMetadata.Builder().setTitle(title).setSubtitle(subtitle).setIsBrowsable(true).setIsPlayable(false)
-                .setMediaType(type).setArtworkUri(art?.uri).build(),
+                .setMediaType(type).setArtworkUri(art?.let(ArtProvider::uri)).build(),
         ).build()
 
     /** Browse tree for Android Auto and other controllers: Albums, Artists and Songs. */
     private inner class BrowseCallback : MediaLibrarySession.Callback {
+        // Controllers such as Android Auto load cover art from ArtProvider in their own process.
+        override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult {
+            if (controller.packageName != packageName) runCatching {
+                grantUriPermission(controller.packageName, ArtProvider.ROOT, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PREFIX_URI_PERMISSION)
+            }
+            return super.onConnect(session, controller)
+        }
+
         override fun onGetLibraryRoot(session: MediaLibrarySession, browser: MediaSession.ControllerInfo, params: LibraryParams?): ListenableFuture<LibraryResult<MediaItem>> =
             Futures.immediateFuture(LibraryResult.ofItem(folder("root", "Music"), params))
 
