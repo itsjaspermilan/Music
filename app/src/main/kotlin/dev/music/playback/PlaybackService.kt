@@ -49,6 +49,18 @@ class PlaybackService : MediaLibraryService() {
         )
         session = MediaLibrarySession.Builder(this, player, BrowseCallback()).setSessionActivity(open).setBitmapLoader(ArtworkLoader(this)).build()
         setMediaNotificationProvider(DefaultMediaNotificationProvider.Builder(this).build().apply { setSmallIcon(R.drawable.ic_notification) })
+        // The system media controls read the artwork URI from the platform session without connecting as a controller.
+        grantArt(SYSTEM_UI)
+    }
+
+    private fun grantArt(pkg: String) {
+        if (pkg != packageName) runCatching {
+            grantUriPermission(pkg, ArtProvider.ROOT, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PREFIX_URI_PERMISSION)
+        }
+    }
+
+    private companion object {
+        const val SYSTEM_UI = "com.android.systemui"
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo) = session
@@ -80,9 +92,7 @@ class PlaybackService : MediaLibraryService() {
     private inner class BrowseCallback : MediaLibrarySession.Callback {
         // Controllers such as Android Auto load cover art from ArtProvider in their own process.
         override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult {
-            if (controller.packageName != packageName) runCatching {
-                grantUriPermission(controller.packageName, ArtProvider.ROOT, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PREFIX_URI_PERMISSION)
-            }
+            grantArt(controller.packageName)
             return super.onConnect(session, controller)
         }
 
